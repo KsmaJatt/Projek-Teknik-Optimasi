@@ -12,8 +12,7 @@ import streamlit as st
 from scipy.optimize import linprog
 
 DATA = Path(__file__).resolve().parent / "data"
-WARNA = {"PSO + mutasi": "#257de0", "PSO biasa": "#f47230", "GA": "#00b894", "BA + mutasi": "#f2a600", "BA": "#ee7fac",
-         "LP eksak": "#4a4a4a"}
+WARNA = {"PSO + mutasi": "#257de0", "PSO biasa": "#f47230", "GA": "#00b894", "LP eksak": "#4a4a4a"}
 
 
 @st.cache_data
@@ -117,31 +116,7 @@ def ga(fitness, X, rng, c, max_iter=500, n_elite=2, tour_size=3, p_cross=0.9, si
     return cat
 
 
-def ba(fitness, X, rng, c, mutasi=False, max_iter=500, f_max=2.0, pulse0=0.5, alpha_A=0.9, gamma_r=0.9, langkah=0.05):
-    Np = len(X)
-    V, loud, pulse = np.zeros(X.shape), rng.uniform(1, 2, Np), np.full(Np, pulse0)
-    F = fitness(X)
-    cat = Catatan(X, F)
-    for i in range(1, max_iter + 1):
-        V = V + (X - cat.w) * (f_max * rng.random((Np, 1)))
-        Xn = X + V
-        lokal = rng.random(Np) > pulse  # jalan lokal di sekitar solusi terbaik
-        Xn[lokal] = cat.w + langkah * rng.uniform(-1, 1, (lokal.sum(), X.shape[1])) * loud.mean()
-        if mutasi:
-            mutasikan(rng, Xn)
-        Xn = perbaiki(Xn, c)
-        Fn = fitness(Xn)
-        terima = (rng.random(Np) < loud) & (Fn < F)
-        X[terima], F[terima] = Xn[terima], Fn[terima]
-        loud[terima] *= alpha_A
-        pulse[terima] = pulse0 * (1 - np.exp(-gamma_r * i))
-        if cat.selesai(Xn, Fn):
-            break
-    return cat
-
-
-ALGO = {"PSO + mutasi": lambda *a: pso(*a, mutasi=True), "PSO biasa": pso, "GA": ga,
-        "BA + mutasi": lambda *a: ba(*a, mutasi=True), "BA": ba}
+ALGO = {"PSO + mutasi": lambda *a: pso(*a, mutasi=True), "PSO biasa": pso, "GA": ga}
 
 
 def lp_cvar(R, mu, k, c=None):
@@ -200,21 +175,21 @@ with st.sidebar:
                              format_func=lambda c: "tanpa batas" if c is None else f"{c:.0%}")
     likuid_saja = st.checkbox("Buang saham yang jarang diperdagangkan", key="likuid")
     run = st.number_input("Run ke- (1-25)", 1, 25, 1, key="run",
-                          help="PSO, GA, dan BA memakai angka acak, jadi tiap run bisa berbeda. LP selalu sama.")
+                          help="PSO dan GA memakai angka acak, jadi tiap run bisa berbeda. LP selalu sama.")
 
 bobot, ringkas, riwayat, k = hitung_semua(alpha, batas, 2026 + run, likuid_saja)
 optimum = ringkas.loc["LP eksak", "Rasio"]
 
-for kolom, nama in zip([*st.columns(3), *st.columns(3)], ["LP eksak", "GA", "PSO + mutasi", "PSO biasa", "BA + mutasi", "BA"]):
+for kolom, nama in zip(st.columns(4), ["LP eksak", "GA", "PSO + mutasi", "PSO biasa"]):
     rasio = ringkas.loc[nama, "Rasio"]
     kolom.metric(f"Rasio {nama}", f"{rasio:.6f}")
     kolom.caption("jawaban terbaik yang mungkin" if nama.startswith("LP") else f"{max(0, 1 - rasio / optimum):.3%} di bawah optimum")
 
 st.info("Angka di atas hanya dari **satu run**, jadi urutannya bisa berubah. Rata-rata 25 run (31 saham, α 0,95, tanpa batas): "
-        "GA 0,06504; PSO + mutasi 0,06464; PSO biasa 0,06342; BA + mutasi 0,06332; BA 0,06297.")
+        "GA 0,06504; PSO + mutasi 0,06464; PSO biasa 0,06342.")
 
 pilihan = st.multiselect("Metode yang ditampilkan di grafik (LP eksak selalu tampil)", list(ALGO),
-                         default=["PSO + mutasi", "GA", "BA"], key="pilihan")
+                         default=list(ALGO), key="pilihan")
 urutan = [n for n in WARNA if n in pilihan or n == "LP eksak"]  # warna tiap metode tetap
 skala = alt.Scale(domain=urutan, range=[WARNA[n] for n in urutan])
 legenda = alt.Legend(title=None, orient="top", labelLimit=0)
