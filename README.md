@@ -57,6 +57,3 @@ Return BCIC pada 28 Jul 2020 (artefak harga 5.000.000 ke 560) di-nol-kan di dala
 
 Aturan likuiditas adalah ketetapan kami (bukan jurnal): hari volume 0 > 30% atau hari return nol > 40%, yaitu BABP, BCIC, BEKS, BPII, BSWD. Aturannya ada di Bagian 2 notebook.
 
-## Belum dikerjakan
-
-GA Mean-Variance dan VaR Monte Carlo/deterministik/bootstrap dari jurnal; uji out-of-sample dan bootstrap data.
