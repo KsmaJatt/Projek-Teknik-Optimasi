@@ -1,6 +1,6 @@
 # Optimisasi Portofolio Mean-VaR Saham Bank Indonesia
 
-Proyek UAS Teknik Optimasi Kelompok 10(Unesa, S1 Sains Data). Replikasi Anam dkk. (2025), *JUTIF* 6(4):2648-2666, DOI 10.52436/1.jutif.2025.6.4.5191, ditambah tolok ukur optimum eksak (LP-CVaR).
+Proyek UAS Teknik Optimasi Kelompok 10 (Unesa, S1 Sains Data). Replikasi Anam dkk. (2025), *JUTIF* 6(4):2648-2666, DOI 10.52436/1.jutif.2025.6.4.5191, ditambah tolok ukur optimum eksak (LP-CVaR).
 
 **Hasil utama memakai 31 saham seperti jurnal.** Versi 26 saham tanpa saham tidak likuid hanya pembanding untuk analisis kritis.
 
